@@ -1,495 +1,191 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>えびサラダ</title>
-<meta name="description" content="えびサラダのプロフィールサイト">
-<link rel="icon" href="icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<title>天気・時刻・地震ボード</title>
 <style>
-  :root {
-    --bg: #e6f2f5;
-    --ink: #1d4a66;
-    --sub: #4d7a93;
-    --accent: #f0836f;
-    --accent-ink: #ffffff;
-    --line: #b9d6df;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #123348;
-      --ink: #e8f4f7;
-      --sub: #9cc3d3;
-      --accent: #f0836f;
-      --accent-ink: #1b2a33;
-      --line: #2c5972;
-    }
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-    font-weight: 500;
-    line-height: 1.7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 20px;
-  }
-  main {
-    width: 100%;
-    max-width: 420px;
-    text-align: center;
-  }
-  .now {
-    margin: 0 0 24px;
-    padding-bottom: 24px;
-    border-bottom: 2px dotted var(--line);
-  }
-  .now .date { margin: 0; color: var(--sub); font-size: 0.95rem; }
-  .now .time {
-    margin: 0;
-    font-size: 2.4rem;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-  .weather {
-    margin-top: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    text-align: left;
-  }
-  .w-icon { font-size: 2.2rem; line-height: 1; }
-  .w-main { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; }
-  .w-main .temp { margin-left: 8px; color: var(--accent); }
-  .w-sub { margin: 2px 0 0; color: var(--sub); font-size: 0.75rem; line-height: 1.5; }
-  h1 {
-    margin: 0;
-    font-size: 2.2rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.3;
-  }
-  .role {
-    margin: 6px 0 0;
-    color: var(--sub);
-    font-size: 1.05rem;
-  }
-  .links {
-    list-style: none;
-    margin: 36px 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-  .links li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .links a {
-    display: block;
-    padding: 13px 20px;
-    border-radius: 999px;
-    border: 2px solid var(--ink);
-    color: var(--ink);
-    text-decoration: none;
-    font-weight: 700;
-    transition: background-color .15s, color .15s, border-color .15s;
-  }
-  .links a:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .links a:focus-visible, .discord a:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .discord {
-    margin: 0 0 28px;
-  }
-  .discord img { max-width: 100%; height: auto; }
-  .latest { margin-top: 84px; }
-  .latest a.twitter-timeline { color: var(--ink); font-weight: 700; }
-  .js .reveal {
-    opacity: 0;
-    transform: translateY(26px);
-    transition: opacity 0.5s ease-out, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
-    transition-delay: 0s;
-  }
-  .js .reveal.in { opacity: 1; transform: none; transition-delay: var(--d, 0s); }
-  @media (prefers-reduced-motion: reduce) {
-    .js .reveal { opacity: 1; transform: none; transition: none; }
-  }
-  .bot { margin-top: 160px; }
-  .bot h2 {
-    margin: 0;
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1.3;
-  }
-  .bot-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 12px; }
-  .bot-list li {
-    padding: 20px 18px;
-    border: 2px solid var(--ink);
-    border-radius: 18px;
-    text-align: center;
-  }
-  .bot-list .bot-empty { border: 2px dashed var(--line); }
-  .bot-empty .main { margin: 0; font-weight: 700; }
-  .bot-empty .sub { margin: 2px 0 0; color: var(--sub); font-size: 0.9rem; }
-  html { scroll-behavior: smooth; }
-  #discord, #name, #links, #projects { scroll-margin-top: 72px; }
-  .topbar {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 20;
-    display: flex;
-    justify-content: center;
-    gap: 30px;
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 8px;
-    background: var(--bg);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    border-bottom: 2px solid var(--line);
-    transform: translateY(-100%);
-    visibility: hidden;
-    transition: transform 0.5s ease, visibility 0s linear 0.5s;
-  }
-  .topbar.show {
-    transform: none;
-    visibility: visible;
-    transition: transform 0.5s ease, visibility 0s;
-  }
-  .topbar a {
-    color: var(--ink);
-    text-decoration: none;
-    font-weight: 700;
-    padding: 6px 16px;
-    border-radius: 999px;
-    transition: background-color .15s, color .15s;
-  }
-  .topbar a:hover { background: var(--accent); color: var(--accent-ink); }
-  .topbar a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .topbar, .topbar.show { transition: none; }
-  }
-  .fade-top {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    height: calc(env(safe-area-inset-top, 0px) + 110px);
-    z-index: 10;
-    pointer-events: none;
-    background: linear-gradient(to bottom, var(--bg), transparent);
-    background: linear-gradient(to bottom, var(--bg), color-mix(in srgb, var(--bg) 0%, transparent));
-    opacity: 0;
-    transition: opacity 0.5s ease;
-  }
-  .fade-top.show { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) {
-    .fade-top { transition: none; }
-  }
-  .foot {
-    margin-top: 44px;
-    padding-top: 22px;
-    border-top: 2px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }
-  .handle {
-    font-size: 1.05rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    cursor: default;
-  }
-  .handle span { display: inline-block; }
-  .handle.play span { animation: hop 0.3s ease-in-out both; }
-  @keyframes hop {
-    0%, 100% { transform: translateY(0); }
-    40% { transform: translateY(-9px); }
-  }
-  .copy {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ink);
-    background: transparent;
-    border: 2px solid var(--ink);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background-color .15s, color .15s, border-color .15s;
-  }
-  .copy:hover, .copy.done {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .copy .ico-check { display: none; }
-  .copy.done .ico-copy { display: none; }
-  .copy.done .ico-check { display: block; }
-  .copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) {
-    .handle.play span { animation: none; }
-  }
+:root{--bg:#f4f6f8;--card:#fff;--text:#1c2430;--sub:#6b7686;--line:#e2e7ee;--accent:#2563eb;--warn:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141b;--card:#18202b;--text:#e8edf3;--sub:#93a0b2;--line:#273243;--accent:#60a5fa;--warn:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.5}
+header{padding:20px 16px 8px;max-width:1000px;margin:0 auto}
+h1{font-size:1.3rem;margin:0}
+main{max-width:1000px;margin:0 auto;padding:8px 16px 40px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.wide{grid-column:1/-1}
+h2{font-size:1rem;margin:0 0 10px;color:var(--sub);font-weight:600}
+.clock{font-size:2.8rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.date{color:var(--sub)}
+.world{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:.9rem}
+.world b{display:block;font-variant-numeric:tabular-nums}
+select{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+.now{display:flex;align-items:center;gap:14px;margin:10px 0}
+.now .ico{font-size:3rem}
+.now .t{font-size:2.2rem;font-weight:700}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:.82rem}
+.days div{padding:8px 2px;border:1px solid var(--line);border-radius:10px}
+.days .i{font-size:1.4rem}
+.hi{color:var(--warn)}.lo{color:var(--accent)}
+.eq{display:flex;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.eq:last-child{border:0}
+.eq:hover{background:var(--bg)}
+.mag{min-width:52px;text-align:center;font-weight:700;border-radius:8px;padding:4px 0;color:#fff}
+.eq small{color:var(--sub);display:block}
+.eqlist{max-height:380px;overflow:auto}
+#map{width:100%;height:380px;border:0;border-radius:10px;background:var(--bg)}
+.news a{display:block;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--text);text-decoration:none}
+.news a:last-child{border:0}.news a:hover{background:var(--bg)}
+.news small{color:var(--sub);display:block}
+.err{color:var(--warn);font-size:.9rem}
+footer{text-align:center;color:var(--sub);font-size:.78rem;padding:0 16px 24px}
 </style>
-<script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
-<div class="fade-top" id="fade-top" aria-hidden="true"></div>
-<nav class="topbar" id="topbar" aria-label="ページ内の移動">
-  <a href="#top" id="nav-home">Home</a>
-  <a href="#discord">Link</a>
-  <a href="#projects">Projects</a>
-</nav>
+<header><h1>🌤 天気・時刻・地震ボード</h1></header>
 <main>
-  <section class="now reveal" aria-label="日本の時刻と今日の天気">
-    <p class="date" id="date">&nbsp;</p>
-    <p class="time" id="time">--:--:--</p>
-    <div class="weather">
-      <span class="w-icon" id="wIcon" aria-hidden="true">🌡️</span>
-      <div>
-        <p class="w-main"><span id="wName">天気を読み込み中…</span><span class="temp" id="wTemp"></span></p>
-        <p class="w-sub" id="wSub"></p>
-      </div>
+  <section class="card">
+    <h2>現在時刻(日本時間)</h2>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="date" id="date"></div>
+    <div class="world" id="world"></div>
+  </section>
+
+  <section class="card">
+    <h2>天気予報 <select id="city"></select></h2>
+    <div id="wx">読み込み中…</div>
+  </section>
+
+  <section class="card wide">
+    <h2>最近の地震(震度3以上・クリックでGoogleマップに表示)</h2>
+    <div style="display:grid;gap:16px;grid-template-columns:1fr 1.2fr" id="eqwrap">
+      <div class="eqlist" id="eqlist">読み込み中…</div>
+      <div><iframe id="map" title="震源地の地図" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe><div id="mapcap" style="color:var(--sub);font-size:.85rem;margin-top:6px"></div></div>
     </div>
   </section>
-
-  <div id="discord" class="discord reveal" style="--d:.08s">
-    <a href="https://discord.com/users/1430793481114095650"><img src="https://lanyard.cnrad.dev/api/1430793481114095650?showDisplayName=true" alt="Discordのステータス" /></a>
-  </div>
-
-  <h1 id="name" class="reveal" style="--d:.16s">えびサラダ</h1>
-  <p class="role reveal" style="--d:.22s">学生プログラタン</p>
-
-  <ul class="links" id="links">
-    <li class="reveal" style="--d:0.28s"><a href="https://x.com/ebi_salad1202" target="_blank" rel="noopener noreferrer">X</a></li>
-    <li class="reveal" style="--d:0.34s"><a href="https://www.instagram.com/ebi_salad1202" target="_blank" rel="noopener noreferrer">Instagram</a></li>
-    <li class="reveal" style="--d:0.40s"><a href="https://discord.com/users/1430793481114095650" target="_blank" rel="noopener noreferrer">Discord</a></li>
-    <li class="reveal" style="--d:0.46s"><a href="https://github.com/ebi1s" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-    <li class="reveal" style="--d:0.52s"><a href="https://www.reddit.com/user/Solid-Atmosphere-967/" target="_blank" rel="noopener noreferrer">Reddit</a></li>
-  </ul>
-
-  <section class="latest reveal" aria-label="Xの最新の投稿">
-    <a class="twitter-timeline" data-tweet-limit="1" data-lang="ja" data-dnt="true" data-chrome="noheader nofooter transparent" href="https://twitter.com/ebi_salad1202?ref_src=twsrc%5Etfw">Xの最新の投稿を見る(@ebi_salad1202)</a>
+  <section class="card wide">
+    <h2>ニュース <select id="ntab"></select></h2>
+    <div id="news">読み込み中…</div>
   </section>
-
-  <section class="bot reveal" id="projects" aria-labelledby="bot-title">
-    <h2 id="bot-title">Projects</h2>
-    <ul class="bot-list">
-      <!-- Botやコードを公開したら、下の枠を消して、次の形で追加します
-      <li><a href="リンク">名前</a><p>ひとこと説明</p></li>
-      -->
-      <li class="bot-empty">
-        <p class="main">公開したBotやコードは、ここに並びます</p>
-        <p class="sub">いまはまだ、ありません</p>
-      </li>
-    </ul>
-  </section>
-
-  <footer class="foot">
-    <span class="handle" id="handle" aria-label="ebi_salad1202"></span>
-    <button class="copy" id="copy" type="button" aria-label="ebi_salad1202をコピー" title="コピー">
-      <svg class="ico-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>
-      <svg class="ico-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-    </button>
-  </footer>
 </main>
+<footer>データ: Google ニュース / BigDataCloud(現在地の地名)(見出しと元記事へのリンクのみ)/ Open-Meteo(天気)/ P2P地震情報(地震)/ Googleマップ。地震情報は参考用です。避難判断は気象庁など公式情報を確認してください。</footer>
+
 <script>
-  // サイトの色(ライト/ダーク)に合わせてXの表示色を選ぶ
-  (function () {
-    var a = document.querySelector("a.twitter-timeline");
-    if (a && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      a.setAttribute("data-theme", "dark");
+const CITIES={"福島":[37.76,140.47],"仙台":[38.27,140.87],"東京":[35.68,139.69],"名古屋":[35.18,136.91],"大阪":[34.69,135.50],"福岡":[33.59,130.40],"札幌":[43.06,141.35],"那覇":[26.21,127.68]};
+const WORLD=[["東京","Asia/Tokyo"],["ロンドン","Europe/London"],["ニューヨーク","America/New_York"],["シドニー","Australia/Sydney"]];
+
+/* ---- 時計 ---- */
+const world=document.getElementById("world");
+function tick(){
+  const n=new Date();
+  document.getElementById("clock").textContent=n.toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour12:false});
+  document.getElementById("date").textContent=n.toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"long",day:"numeric",weekday:"long"});
+  world.innerHTML=WORLD.map(([l,z])=>`<div>${l}<b>${n.toLocaleTimeString("ja-JP",{timeZone:z,hour12:false,hour:"2-digit",minute:"2-digit"})}</b></div>`).join("");
+}
+tick();setInterval(tick,1000);
+
+/* ---- 天気 ---- */
+const WC=c=>c===0?["☀️","快晴"]:c<=2?["🌤","晴れ"]:c===3?["☁️","くもり"]:c<=48?["🌫","霧"]:c<=57?["🌦","霧雨"]:c<=67?["🌧","雨"]:c<=77?["🌨","雪"]:c<=82?["🌧","にわか雨"]:c<=86?["🌨","にわか雪"]:["⛈","雷雨"];
+const sel=document.getElementById("city");
+sel.add(new Option("➤ 現在地","__here"));
+sel.add(new Option("東京","東京"));
+Object.keys(CITIES).filter(k=>k!=="東京").forEach(k=>sel.add(new Option(k,k)));
+sel.onchange=loadWx;
+function getHere(){
+  return new Promise((ok,ng)=>{
+    if(!navigator.geolocation)return ng(new Error("unsupported"));
+    navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),ng,{timeout:10000,maximumAge:300000});
+  });
+}
+async function loadWx(){
+  const box=document.getElementById("wx");
+  box.textContent="読み込み中…";
+  let la,lo;
+  if(sel.value==="__here"){
+    try{[la,lo]=await getHere()}
+    catch(e){
+      box.innerHTML='<span class="err">現在地を取得できませんでした。ブラウザの位置情報の許可を確認してください(ファイルを直接開いた場合は許可されないことがあります。その場合は都市を選んでください)。</span>';
+      return;
     }
-  })();
-</script>
-<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
-<script>
-(function () {
-  // 天気の場所(東京)。変えたいときは緯度・経度と地名を書き換える
-  var PLACE = { name: "東京", lat: 35.69, lon: 139.69 };
+  }else{[la,lo]=CITIES[sel.value]}
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7`;
+    const d=await (await fetch(u)).json(),c=d.current,[ic,tx]=WC(c.weather_code);
+    const days=d.daily.time.map((t,i)=>{
+      const dt=new Date(t+"T00:00:00"),[e]=WC(d.daily.weather_code[i]);
+      return `<div>${dt.getMonth()+1}/${dt.getDate()}<br>(${"日月火水木金土"[dt.getDay()]})<div class="i" style="border:0;padding:2px">${e}</div><span class="hi">${Math.round(d.daily.temperature_2m_max[i])}°</span> <span class="lo">${Math.round(d.daily.temperature_2m_min[i])}°</span><br>☔${d.daily.precipitation_probability_max[i]??"-"}%</div>`;
+    }).join("");
+    box.innerHTML=`<div class="now"><span class="ico">${ic}</span><div><div class="t">${Math.round(c.temperature_2m)}°C</div><div>${tx}・湿度${c.relative_humidity_2m}%・風${c.wind_speed_10m}km/h</div></div></div><div class="days">${days}</div>`;
+  }catch(e){box.innerHTML='<span class="err">天気を取得できませんでした。ネット接続を確認してください。</span>'}
+}
+sel.value="__here";
+loadWx().then(()=>{if(document.querySelector("#wx .err")){sel.value="福島";loadWx()}});
 
-  var dateEl = document.getElementById("date");
-  var timeEl = document.getElementById("time");
-  var fmt = new Intl.DateTimeFormat("ja-JP", {
-    timeZone: "Asia/Tokyo",
-    month: "numeric", day: "numeric", weekday: "short",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
-  });
-  function tick() {
-    var p = {};
-    fmt.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-    dateEl.textContent = p.month + "月" + p.day + "日(" + p.weekday + ") 日本時間";
-    timeEl.textContent = p.hour + ":" + p.minute + ":" + p.second;
-  }
-  tick();
-  setInterval(tick, 1000);
-
-  function describe(code) {
-    if (code === 0) return ["☀️", "晴れ"];
-    if (code === 1) return ["🌤️", "晴れ"];
-    if (code === 2) return ["⛅", "くもり時々晴れ"];
-    if (code === 3) return ["☁️", "くもり"];
-    if (code === 45 || code === 48) return ["🌫️", "霧"];
-    if (code >= 51 && code <= 57) return ["🌦️", "霧雨"];
-    if (code >= 61 && code <= 67) return ["🌧️", "雨"];
-    if (code >= 71 && code <= 77) return ["❄️", "雪"];
-    if (code >= 80 && code <= 82) return ["🌦️", "にわか雨"];
-    if (code === 85 || code === 86) return ["🌨️", "にわか雪"];
-    if (code >= 95) return ["⛈️", "雷雨"];
-    return ["🌡️", "不明"];
-  }
-
-  var iconEl = document.getElementById("wIcon");
-  var nameEl = document.getElementById("wName");
-  var tempEl = document.getElementById("wTemp");
-  var subEl = document.getElementById("wSub");
-  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + PLACE.lat +
-    "&longitude=" + PLACE.lon +
-    "&current=temperature_2m,weather_code" +
-    "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-    "&timezone=Asia%2FTokyo&forecast_days=1";
-
-  fetch(url)
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (d) {
-      var w = describe(d.current.weather_code);
-      iconEl.textContent = w[0];
-      nameEl.textContent = w[1];
-      tempEl.textContent = Math.round(d.current.temperature_2m) + "°C";
-      subEl.textContent = PLACE.name + " / 最高 " + Math.round(d.daily.temperature_2m_max[0]) +
-        "°C 最低 " + Math.round(d.daily.temperature_2m_min[0]) +
-        "°C / 降水確率 " + d.daily.precipitation_probability_max[0] + "%";
-    })
-    .catch(function () {
-      nameEl.textContent = "天気を取得できませんでした";
-    });
-})();
-</script>
-<script>
-(function () {
-  var ID = "ebi_salad1202";
-  var handle = document.getElementById("handle");
-  var copyBtn = document.getElementById("copy");
-
-  // 1文字ずつに分ける(左から右へ順番に跳ねさせるため)
-  ID.split("").forEach(function (ch, i) {
-    var sp = document.createElement("span");
-    sp.textContent = ch;
-    sp.setAttribute("aria-hidden", "true");
-    sp.style.animationDelay = (i * 0.035) + "s";
-    handle.appendChild(sp);
-  });
-
-  var playing = false;
-  function play() {
-    if (playing) return;
-    playing = true;
-    handle.classList.remove("play");
-    void handle.offsetWidth;
-    handle.classList.add("play");
-    var last = handle.lastChild;
-    last.addEventListener("animationend", function done() {
-      last.removeEventListener("animationend", done);
-      handle.classList.remove("play");
-      playing = false;
-    });
-    // 念のため(アニメーションが無効な環境用)
-    setTimeout(function () { handle.classList.remove("play"); playing = false; }, 1500);
-  }
-
-  // 画面に見えるたびに1回(見えなくなって、もう一度見えたときも動く)
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { setTimeout(play, 150); }
-    }, { threshold: 0.6 });
-    io.observe(handle);
-  } else {
-    play();
-  }
-  // マウスを合わせたときにもう1回
-  handle.addEventListener("mouseenter", play);
-
-  // コピーボタン
-  function fallbackCopy() {
-    var t = document.createElement("textarea");
-    t.value = ID;
-    t.style.position = "fixed";
-    t.style.opacity = "0";
-    document.body.appendChild(t);
-    t.select();
-    try { document.execCommand("copy"); } catch (e) {}
-    document.body.removeChild(t);
-  }
-  var timer;
-  copyBtn.addEventListener("click", function () {
-    var p = navigator.clipboard && navigator.clipboard.writeText
-      ? navigator.clipboard.writeText(ID)
-      : Promise.reject();
-    p.catch(fallbackCopy).then(function () {
-      copyBtn.setAttribute("aria-label", "コピーしました");
-      copyBtn.classList.add("done");
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        copyBtn.setAttribute("aria-label", ID + "をコピー");
-        copyBtn.classList.remove("done");
-      }, 1600);
-    });
-  });
-})();
-</script>
-<script>
-(function () {
-  var items = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window)) {
-    items.forEach(function (el) { el.classList.add("in"); });
-    return;
-  }
-  // 見えたら出す、画面の外に出たら消す(戻ってきたらまた出る)
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting && e.intersectionRatio >= 0.12) {
-        e.target.classList.add("in");
-      } else if (!e.isIntersecting) {
-        e.target.classList.remove("in");
+/* ---- 地震 ---- */
+function showMap(la,lo,label){
+  document.getElementById("map").src=`https://maps.google.com/maps?q=${la},${lo}&z=7&hl=ja&output=embed`;
+  document.getElementById("mapcap").textContent="震源地: "+label;
+}
+const SHINDO={10:"1",20:"2",30:"3",40:"4",45:"5弱",50:"5強",55:"6弱",60:"6強",70:"7"};
+const color=m=>m>=6?"#dc2626":m>=5?"#ea580c":m>=4?"#d97706":"#2563eb";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function loadEq(){
+  const box=document.getElementById("eqlist");
+  try{
+    const r=await (await fetch("https://api.p2pquake.net/v2/history?codes=551&limit=60")).json();
+    const list=r.filter(e=>e.earthquake&&e.earthquake.hypocenter&&e.earthquake.maxScale>=30).slice(0,20);
+        if(!list.length){box.textContent="該当する地震はありません。";return}
+    box.innerHTML="";
+    list.forEach(e=>{
+      const q=e.earthquake,h=q.hypocenter,mg=h.magnitude>0?h.magnitude.toFixed(1):"不明";
+      const ok=h.latitude>-90&&h.longitude>-180;
+      const row=document.createElement("div");row.className="eq";
+      row.innerHTML=`<div class="mag" style="background:${color(h.magnitude)}">M${mg}</div><div><b>${esc(h.name||"震源調査中")}</b> 最大震度${SHINDO[q.maxScale]||"?"}<small>${esc(q.time.slice(0,16))}・深さ${h.depth>=0?h.depth+"km":"不明"}</small></div>`;
+      if(ok){
+        row.onclick=()=>showMap(h.latitude,h.longitude,`${h.name} M${mg}`);
+        if(!window.mapShown){window.mapShown=true;showMap(h.latitude,h.longitude,`${h.name} M${mg}`)}
       }
+      box.appendChild(row);
     });
-  }, { threshold: [0, 0.12], rootMargin: "0px 0px -6% 0px" });
-  items.forEach(function (el) { io.observe(el); });
-})();
-</script>
-<script>
-(function () {
-  var bar = document.getElementById("topbar");
-  var fade = document.getElementById("fade-top");
-  function onScroll() {
-    bar.classList.toggle("show", window.scrollY > 200);
-    fade.classList.toggle("show", window.scrollY > 30);
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-  // Home は一番上まで戻る
-  document.getElementById("nav-home").addEventListener("click", function (e) {
-    e.preventDefault();
-    window.scrollTo({ top: 0 });
-  });
-})();
+  }catch(e){box.innerHTML='<span class="err">地震情報を取得できませんでした。</span>'}
+}
+loadEq();setInterval(loadEq,60000);setInterval(loadWx,600000);
+
+/* ---- ニュース ---- */
+const GN=q=>"https://news.google.com/rss"+(q?"/search?q="+encodeURIComponent(q)+"&":"?")+"hl=ja&gl=JP&ceid=JP:ja";
+const ntab=document.getElementById("ntab");
+ntab.add(new Option("主要ニュース","__top"));
+ntab.add(new Option("➤ 現在地のニュース","__here"));
+ntab.add(new Option("東京のニュース","東京"));
+Object.keys(CITIES).filter(k=>k!=="東京").forEach(k=>ntab.add(new Option(k+"のニュース",k)));
+async function hereName(){
+  const [la,lo]=await getHere();
+  const g=await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${la}&longitude=${lo}&localityLanguage=ja`)).json();
+  return g.city||g.locality||g.principalSubdivision;
+}
+async function loadNews(){
+  const box=document.getElementById("news"),k=ntab.value;
+  box.className="";box.textContent="読み込み中…";
+  try{
+    let q="";
+    if(k==="__here"){
+      try{q=await hereName();if(!q)throw 0}
+      catch(e){box.innerHTML='<span class="err">現在地を取得できませんでした。位置情報の許可を確認するか、地域を選んでください。</span>';return}
+    }else if(k!=="__top")q=k;
+    const r=await (await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(GN(q)))).json();
+    if(r.status!=="ok")throw 0;
+    if(!r.items.length){box.textContent="該当するニュースがありません。";return}
+    box.className="news";
+    box.innerHTML=(k==="__here"?`<small style="color:var(--sub)">検索地域: ${esc(q)}</small>`:"")+r.items.slice(0,12).map(i=>{
+      const m=i.title.match(/^(.*) - ([^-]+)$/),t=m?m[1]:i.title,src=m?m[2]:"";
+      const ok=/^https:\/\//.test(i.link);
+      return `<a ${ok?`href="${esc(i.link)}" target="_blank" rel="noopener noreferrer"`:""}>${esc(t)}<small>${esc(src)}${src?"・":""}${esc((i.pubDate||"").slice(0,16))}</small></a>`;
+    }).join("");
+  }catch(e){box.className="";box.innerHTML='<span class="err">ニュースを取得できませんでした。</span>'}
+}
+document.getElementById("ntab").onchange=loadNews;
+loadNews();setInterval(loadNews,600000);
 </script>
 </body>
 </html>

@@ -246,6 +246,202 @@
   @media (prefers-reduced-motion: reduce) {
     .fade-top { transition: none; }
   }
+  .tools {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bell {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .bell:hover, .bell[aria-expanded="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .bell:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 2px solid var(--bg);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+  .notice {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 58px);
+    right: 12px;
+    z-index: 40;
+    width: min(340px, calc(100vw - 24px));
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 16px 16px 8px;
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    text-align: left;
+  }
+  .notice:not([hidden]) { animation: drop 0.25s ease-out; }
+  .notice-title { margin: 0 0 6px; font-size: 1.05rem; font-weight: 700; }
+  .notice ul { list-style: none; margin: 0; padding: 0; }
+  .notice li { padding: 12px 0; border-top: 2px dotted var(--line); }
+  .notice li:first-child { border-top: 0; }
+  .notice time { display: block; color: var(--sub); font-size: 0.8rem; }
+  .notice .nitem {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 10px;
+  }
+  .notice .nitem:hover .txt { text-decoration: underline; }
+  .notice .nitem:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .notice .nleft { display: block; }
+  .notice .txt { display: block; margin: 2px 0 0; font-size: 0.95rem; line-height: 1.6; font-weight: 700; }
+  .notice .nchev { flex: none; margin-top: 18px; color: var(--sub); transition: transform .25s ease; }
+  .notice .nitem[aria-expanded="true"] .nchev { transform: rotate(180deg); }
+  .notice .detail {
+    margin: 8px 0 0;
+    padding: 2px 0 2px 12px;
+    border-left: 3px solid var(--accent);
+    color: var(--sub);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .notice .detail p { margin: 0; }
+  .notice .detail:not([hidden]) { animation: drop 0.25s ease-out; }
+  .notice li.unread time::before {
+    content: "";
+    display: inline-block;
+    width: 8px; height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  @media (max-width: 520px) {
+    .topbar { gap: 6px; padding-right: 108px; }
+    .topbar a { padding: 6px 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .notice:not([hidden]), .notice .detail:not([hidden]) { animation: none; }
+    .notice .nchev { transition: none; }
+  }
+  .login {
+    height: 40px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .login:hover, .login[aria-expanded="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .login:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .login.has-avatar { width: 40px; padding: 0; border-color: var(--accent); }
+  .login.has-avatar .label, .login.has-avatar svg { display: none; }
+  .login img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .acct {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 58px);
+    right: 12px;
+    z-index: 40;
+    width: min(260px, calc(100vw - 24px));
+    padding: 16px;
+    background: var(--bg);
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    text-align: left;
+  }
+  .acct:not([hidden]) { animation: drop 0.25s ease-out; }
+  .acct-name { margin: 0; font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
+  .acct-sub { margin: 2px 0 12px; color: var(--sub); font-size: 0.85rem; }
+  .acct-out {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+  .acct-out:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .acct-out:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+    z-index: 50;
+    transform: translate(-50%, 12px);
+    max-width: calc(100vw - 32px);
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.9rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (max-width: 520px) {
+    .login { width: 40px; padding: 0; }
+    .login .label { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acct:not([hidden]) { animation: none; }
+    .toast { transition: none; }
+  }
   .foot {
     margin-top: 44px;
     padding-top: 22px;
@@ -298,6 +494,26 @@
 </head>
 <body>
 <div class="fade-top" id="fade-top" aria-hidden="true"></div>
+<div class="tools">
+<button class="bell" id="bell" type="button" aria-expanded="false" aria-controls="notice" aria-label="お知らせ">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+  <span class="badge" id="badge" hidden></span>
+</button>
+<button class="login" id="login" type="button" aria-expanded="false" aria-label="Discordでログイン" title="Discordでログイン">
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+  <span class="label">ログイン</span>
+</button>
+</div>
+<div class="notice" id="notice" role="region" aria-label="お知らせ" hidden>
+  <p class="notice-title">お知らせ</p>
+  <ul id="notice-list"></ul>
+</div>
+<div class="acct" id="acct" role="region" aria-label="アカウント" hidden>
+  <p class="acct-name" id="acct-name"></p>
+  <p class="acct-sub">Discordでログイン中</p>
+  <button class="acct-out" id="acct-out" type="button">ログアウト</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <nav class="topbar" id="topbar" aria-label="ページ内の移動">
   <a href="#top" id="nav-home">Home</a>
   <a href="#discord">Link</a>
@@ -562,6 +778,237 @@
   document.addEventListener("click", function (e) {
     if (!panel.hidden && !panel.contains(e.target) && !btn.contains(e.target)) setOpen(false);
   });
+})();
+</script>
+<script>
+(function () {
+  // お知らせの内容。新しいものを上に足していく(idは前より大きい数字にする)
+  var UPDATES = [
+    { id: 4, date: "2026-12-06", text: "右上にお知らせ(ベル)を追加しました",
+      detail: "右上のベルを押すと、サイトの更新の記録が、日付つきで見られます。新しいお知らせがあると、ベルの角に数字が出ます。" },
+    { id: 3, date: "2026-12-06", text: "上のメニューと、Projectsのコーナーを追加しました",
+      detail: "下にスクロールすると、上から Home / Link / Projects のメニューが出てきます。押すと、その場所まで移動します。Projectsは、公開したBotやコードを並べるコーナーです。" },
+    { id: 2, date: "2026-12-05", text: "サイトのアドレスを変更しました",
+      detail: "GitHubのユーザー名を変えたので、アドレスが kyapi1000.github.io から ebi1s.github.io に変わりました。古いアドレスからは、自動では移動しません。" },
+    { id: 1, date: "2026-12-03", text: "プロフィールサイトを公開しました",
+      detail: "えびサラダのプロフィールサイトを公開しました。名前、SNSのリンク、Discordのステータス、日本時間と天気などを載せています。" }
+  ];
+  var KEY = "ebisalad-seen";
+
+  var bell = document.getElementById("bell");
+  var badge = document.getElementById("badge");
+  var box = document.getElementById("notice");
+  var list = document.getElementById("notice-list");
+
+  var seen = 0;
+  try { seen = parseInt(localStorage.getItem(KEY), 10) || 0; } catch (e) {}
+  var unread = UPDATES.filter(function (u) { return u.id > seen; });
+
+  function fmt(d) {
+    var a = d.split("-");
+    return a[0] + "年" + parseInt(a[1], 10) + "月" + parseInt(a[2], 10) + "日";
+  }
+  UPDATES.forEach(function (u) {
+    var li = document.createElement("li");
+    if (u.id > seen) li.className = "unread";
+
+    var head = document.createElement("button");
+    head.type = "button";
+    head.className = "nitem";
+    head.setAttribute("aria-expanded", "false");
+    head.setAttribute("aria-controls", "detail-" + u.id);
+
+    var left = document.createElement("span");
+    left.className = "nleft";
+    var t = document.createElement("time");
+    t.setAttribute("datetime", u.date);
+    t.textContent = fmt(u.date);
+    var txt = document.createElement("span");
+    txt.className = "txt";
+    txt.textContent = u.text;
+    left.appendChild(t);
+    left.appendChild(txt);
+
+    var chev = document.createElement("span");
+    chev.className = "nchev";
+    chev.setAttribute("aria-hidden", "true");
+    chev.textContent = "▾";
+
+    head.appendChild(left);
+    head.appendChild(chev);
+
+    var detail = document.createElement("div");
+    detail.className = "detail";
+    detail.id = "detail-" + u.id;
+    detail.hidden = true;
+    var dp = document.createElement("p");
+    dp.textContent = u.detail;
+    detail.appendChild(dp);
+
+    head.addEventListener("click", function () {
+      var open = detail.hidden;
+      detail.hidden = !open;
+      head.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    li.appendChild(head);
+    li.appendChild(detail);
+    list.appendChild(li);
+  });
+
+  if (unread.length) {
+    badge.textContent = unread.length;
+    badge.hidden = false;
+    bell.setAttribute("aria-label", "お知らせ(未読" + unread.length + "件)");
+  }
+
+  function setOpen(open) {
+    box.hidden = !open;
+    bell.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && unread.length) {
+      // 開いたら既読にする(丸印は、この表示が終わるまで残る)
+      try { localStorage.setItem(KEY, String(UPDATES[0].id)); } catch (e) {}
+      badge.hidden = true;
+      bell.setAttribute("aria-label", "お知らせ");
+    }
+  }
+  bell.addEventListener("click", function () { setOpen(box.hidden); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !box.hidden) { setOpen(false); bell.focus(); }
+  });
+  document.addEventListener("click", function (e) {
+    if (!box.hidden && !box.contains(e.target) && !bell.contains(e.target)) setOpen(false);
+  });
+})();
+</script>
+<script>
+(function () {
+  // ▼ DiscordのClient IDをここに入れる(Developer Portalでコピーした数字)
+  var CLIENT_ID = "1579055938944499882";
+  // ▼ Developer Portalに登録するリダイレクトURL(最後の / まで同じにする)
+  var REDIRECT = "https://ebi1s.github.io/";
+
+  var KEY_USER = "ebisalad-user";
+  var KEY_STATE = "ebisalad-state";
+
+  var loginBtn = document.getElementById("login");
+  var acct = document.getElementById("acct");
+  var acctName = document.getElementById("acct-name");
+  var acctOut = document.getElementById("acct-out");
+  var toast = document.getElementById("toast");
+  var toastTimer;
+
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2800);
+  }
+
+  function getUser() {
+    try {
+      var u = JSON.parse(localStorage.getItem(KEY_USER));
+      if (u && /^\d+$/.test(u.id) && typeof u.name === "string") return u;
+    } catch (e) {}
+    return null;
+  }
+
+  function avatarUrl(u) {
+    if (u.avatar && /^(a_)?[0-9a-f]+$/.test(u.avatar)) {
+      return "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=64";
+    }
+    var idx = Number((BigInt(u.id) >> 22n) % 6n);
+    return "https://cdn.discordapp.com/embed/avatars/" + idx + ".png";
+  }
+
+  function render() {
+    var u = getUser();
+    var old = loginBtn.querySelector("img");
+    if (old) old.remove();
+    acct.hidden = true;
+    loginBtn.setAttribute("aria-expanded", "false");
+    if (u) {
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = avatarUrl(u);
+      loginBtn.appendChild(img);
+      loginBtn.classList.add("has-avatar");
+      loginBtn.setAttribute("aria-label", u.name + " のアカウント");
+      loginBtn.title = u.name;
+      acctName.textContent = u.name;
+    } else {
+      loginBtn.classList.remove("has-avatar");
+      loginBtn.setAttribute("aria-label", "Discordでログイン");
+      loginBtn.title = "Discordでログイン";
+    }
+  }
+
+  function startLogin() {
+    if (!CLIENT_ID) { say("ログインは準備中です"); return; }
+    var arr = new Uint32Array(4);
+    crypto.getRandomValues(arr);
+    var state = Array.prototype.map.call(arr, function (n) { return n.toString(16); }).join("");
+    try { sessionStorage.setItem(KEY_STATE, state); } catch (e) {}
+    location.href = "https://discord.com/oauth2/authorize?response_type=token" +
+      "&client_id=" + encodeURIComponent(CLIENT_ID) +
+      "&scope=identify" +
+      "&redirect_uri=" + encodeURIComponent(REDIRECT) +
+      "&state=" + state;
+  }
+
+  loginBtn.addEventListener("click", function () {
+    if (getUser()) {
+      var open = acct.hidden;
+      acct.hidden = !open;
+      loginBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    } else {
+      startLogin();
+    }
+  });
+  acctOut.addEventListener("click", function () {
+    try { localStorage.removeItem(KEY_USER); } catch (e) {}
+    render();
+    say("ログアウトしました");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && !acct.hidden) {
+      acct.hidden = true;
+      loginBtn.setAttribute("aria-expanded", "false");
+      loginBtn.focus();
+    }
+  });
+  document.addEventListener("click", function (e) {
+    if (!acct.hidden && !acct.contains(e.target) && !loginBtn.contains(e.target)) {
+      acct.hidden = true;
+      loginBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // Discordから戻ってきたとき(アドレスの # のあとに情報が付いてくる)
+  var h = location.hash;
+  if (h.indexOf("#access_token=") === 0) {
+    var params = new URLSearchParams(h.slice(1));
+    var token = params.get("access_token");
+    var st = params.get("state");
+    var saved = null;
+    try { saved = sessionStorage.getItem(KEY_STATE); sessionStorage.removeItem(KEY_STATE); } catch (e) {}
+    // 情報はすぐアドレスから消す(履歴に残さない)
+    history.replaceState(null, "", location.pathname + location.search);
+    if (token && st && saved && st === saved) {
+      fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + token } })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) {
+          var user = { id: String(d.id), name: String(d.global_name || d.username || "Discord"), avatar: d.avatar || null };
+          try { localStorage.setItem(KEY_USER, JSON.stringify(user)); } catch (e) {}
+          render();
+          say("ログインしました");
+        })
+        .catch(function () { say("ログインできませんでした"); });
+    } else {
+      say("ログインできませんでした");
+    }
+  }
+  render();
 })();
 </script>
 </body>

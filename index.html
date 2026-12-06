@@ -385,7 +385,7 @@
   .login:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   .login.has-avatar { width: 40px; padding: 0; border-color: var(--accent); }
   .login.has-avatar .label, .login.has-avatar svg { display: none; }
-  .login img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .login img.avatar { width: 100%; height: 100%; object-fit: cover; display: block; }
   .acct {
     position: fixed;
     top: calc(env(safe-area-inset-top, 0px) + 58px);
@@ -902,7 +902,7 @@
     toast.textContent = msg;
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2800);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 5000);
   }
 
   function getUser() {
@@ -913,23 +913,29 @@
     return null;
   }
 
+  function defaultAvatar(u) {
+    var idx = 0;
+    try { idx = Number((BigInt(u.id) >> 22n) % 6n); } catch (e) {}
+    return "https://cdn.discordapp.com/embed/avatars/" + idx + ".png";
+  }
   function avatarUrl(u) {
     if (u.avatar && /^(a_)?[0-9a-f]+$/.test(u.avatar)) {
       return "https://cdn.discordapp.com/avatars/" + u.id + "/" + u.avatar + ".png?size=64";
     }
-    var idx = Number((BigInt(u.id) >> 22n) % 6n);
-    return "https://cdn.discordapp.com/embed/avatars/" + idx + ".png";
+    return defaultAvatar(u);
   }
 
   function render() {
     var u = getUser();
-    var old = loginBtn.querySelector("img");
+    var old = loginBtn.querySelector("img.avatar");
     if (old) old.remove();
     acct.hidden = true;
     loginBtn.setAttribute("aria-expanded", "false");
     if (u) {
       var img = document.createElement("img");
+      img.className = "avatar";
       img.alt = "";
+      img.onerror = function () { img.onerror = null; img.src = defaultAvatar(u); };
       img.src = avatarUrl(u);
       loginBtn.appendChild(img);
       loginBtn.classList.add("has-avatar");
@@ -1003,10 +1009,13 @@
           render();
           say("ログインしました");
         })
-        .catch(function () { say("ログインできませんでした"); });
+        .catch(function () { say("ログインできませんでした(Discordから情報を取れませんでした)"); });
     } else {
-      say("ログインできませんでした");
+      say("ログインできませんでした(確認の情報が合いません。もう一度ログインを押してください)");
     }
+  } else if (/[?&]error=/.test(location.search)) {
+    history.replaceState(null, "", location.pathname);
+    say("ログインをキャンセルしました");
   }
   render();
 })();

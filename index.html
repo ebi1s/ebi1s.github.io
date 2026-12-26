@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>えびサラダ</title>
 <meta name="description" content="えびサラダのプロフィールサイト">
-<link rel="icon" href="icon.png">
+<link rel="icon" href="icon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
@@ -1052,6 +1052,20 @@ document.documentElement.classList.add("js");
 (function () {
   // お知らせの内容。新しいものを上に足していく(idは前より大きい数字にする)
   var UPDATES = [
+    { id: 11, date: "2026-12-27", text: "サイトのアイコンを変えました",
+      detail: "ブラウザのタブに出る、小さなアイコンを、新しい画像に変えました。" },
+    { id: 10, date: "2026-12-12", text: "メニューと「AI」を追加しました",
+      detail: "左上の横線3本のボタンを押すと、左からメニューが出ます。「AI」を選ぶと、えびサラダについて質問できるチャットが開きます。いまのAIは、サイトにのっている情報から答える、かんたんなものです。" },
+    { id: 9, date: "2026-12-12", text: "効果音を追加しました",
+      detail: "ボタンやリンクを押すと、「ぽこ」という音が鳴ります。12月は、すずの音に変わります。左上のスピーカーのボタンで、音をオフにできます。下にスクロールすると、ベルとスピーカーのボタンは消えます。効果音は、OtoLogic(CC BY 4.0)の素材です。" },
+    { id: 8, date: "2026-12-12", text: "季節のデザインを追加しました",
+      detail: "12月はクリスマス(赤と緑、雪、プレゼント)、10月はハロウィン(オレンジと紫、🎃🦇👻)の見た目になります。ほかの月は、ふだんの青いデザインです。" },
+    { id: 7, date: "2026-12-12", text: "ホワイトとブラックの切りかえボタンを追加しました",
+      detail: "右上の月(または太陽)のボタンで、サイトの色を、ホワイトとブラックに切りかえられます。選んだ色は、そのブラウザが覚えています。" },
+    { id: 6, date: "2026-12-12", text: "アクセス数を追加しました",
+      detail: "一番下に、合計と今日のアクセス数が出ます。同じブラウザは、1日1回だけ数えます。「今日」は、日本時間で、日付が変わると0から数え直します。" },
+    { id: 5, date: "2026-12-06", text: "Discordでログインできるようにしました",
+      detail: "右上の「ログイン」を押すと、Discordのログインの画面に進みます。許可すると、ボタンが、自分のDiscordのアイコンに変わります。使うのは名前とアイコンだけで、それ以外の情報は見ていません。" },
     { id: 4, date: "2026-12-06", text: "右上にお知らせ(ベル)を追加しました",
       detail: "右上のベルを押すと、サイトの更新の記録が、日付つきで見られます。新しいお知らせがあると、ベルの角に数字が出ます。" },
     { id: 3, date: "2026-12-06", text: "上のメニューと、Projectsのコーナーを追加しました",
@@ -1621,6 +1635,9 @@ document.documentElement.classList.add("js");
   var input = document.getElementById("chat-input");
   var history = [];
   var started = false;
+  if (AI_ENDPOINT) {
+    document.querySelector(".chat-note").textContent = "ネットでも調べて答えます。まちがえることもあるので、大事なことは確かめてね";
+  }
 
   function sync() {
     var anyOpen = drawer.classList.contains("open") || chat.classList.contains("open");
@@ -1669,7 +1686,8 @@ document.documentElement.classList.add("js");
       var box = document.createElement("div");
       box.className = "links";
       linkKeys.forEach(function (k) {
-        var l = LINKS[k]; if (!l) return;
+        var l = typeof k === "string" ? LINKS[k] : k;
+        if (!l || !/^https?:\/\//.test(String(l.href))) return;
         var a = document.createElement("a");
         a.href = l.href; a.textContent = l.label;
         a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -1683,7 +1701,9 @@ document.documentElement.classList.add("js");
   }
 
   function greet() {
-    bubble("ai", "こんにちは!えびサラダについて、なんでも聞いてね。下のボタンを押してもいいよ。");
+    bubble("ai", AI_ENDPOINT
+      ? "こんにちは!えびサラダのことも、ほかのことも、なんでも聞いてね。ネットで調べて答えることもできるよ。"
+      : "こんにちは!えびサラダについて、なんでも聞いてね。下のボタンを押してもいいよ。");
     CHIPS.forEach(function (c) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.textContent = c;
@@ -1694,14 +1714,25 @@ document.documentElement.classList.add("js");
 
   function ask(q) {
     if (!AI_ENDPOINT) return Promise.resolve(localAnswer(q));
+    var ctl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 45000) : null;
     return fetch(AI_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: q, history: history.slice(-6) })
+      body: JSON.stringify({ message: q, history: history.slice(0, -1).slice(-6) }),
+      signal: ctl ? ctl.signal : undefined
     })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { return { reply: String(d.reply || "") || localAnswer(q).reply }; })
-      .catch(function () { return localAnswer(q); });
+      .then(function (d) {
+        var reply = String(d.reply || "");
+        if (!reply) return localAnswer(q);
+        var links = (Array.isArray(d.sources) ? d.sources : []).slice(0, 3).map(function (x) {
+          return { label: String(x.title || x.url).slice(0, 28), href: String(x.url) };
+        });
+        return { reply: reply, links: links };
+      })
+      .catch(function () { return localAnswer(q); })
+      .then(function (ans) { if (timer) clearTimeout(timer); return ans; });
   }
 
   var busy = false;
@@ -1711,7 +1742,7 @@ document.documentElement.classList.add("js");
     busy = true;
     bubble("me", text);
     history.push({ role: "user", text: text });
-    var wait = bubble("ai typing", "…");
+    var wait = bubble("ai typing", AI_ENDPOINT ? "調べています…" : "…");
     var t0 = Date.now();
     ask(text).then(function (ans) {
       var delay = Math.max(0, 450 - (Date.now() - t0));
